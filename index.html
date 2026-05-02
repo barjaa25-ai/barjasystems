@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="BarjaSystems — Blog de Álvaro Barja López. Guías prácticas y casos reales sobre Microsoft 365, Azure AD, Intune, Linux, Docker y Seguridad IT corporativa.">
+<meta name="author" content="Álvaro Barja López">
+<meta property="og:title" content="BarjaSystems — IT Blog por Álvaro Barja">
+<meta property="og:description" content="Guías, casos reales y tutoriales sobre Microsoft 365, Azure AD, Intune, Linux, Docker y Seguridad IT.">
+<meta property="og:type" content="website">
+<title>BarjaSystems — IT Blog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════════
+   RESET
+══════════════════════════════════════ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+a{color:inherit;text-decoration:none}
+ul{list-style:none}
+button{cursor:pointer;font-family:inherit;background:none;border:none}
+img{max-width:100%;display:block}
+
+/* ══════════════════════════════════════
+   TOKENS
+══════════════════════════════════════ */
+:root{
+  --white:  #ffffff;
+  --bg:     #f8f8f6;
+  --bg2:    #f1f0ec;
+  --bg3:    #e8e7e1;
+  --ink:    #18181b;
+  --ink2:   #3f3f46;
+  --ink3:   #71717a;
+  --ink4:   #a1a1aa;
+  --rule:   #e4e4e7;
+  --accent: #18181b;
+  --blue:   #2563eb;
+  --blue-l: #eff6ff;
+  --green:  #16a34a;
+  --green-l:#f0fdf4;
+  --red:    #dc2626;
+  --red-l:  #fef2f2;
+  --amber:  #d97706;
+  --amber-l:#fffbeb;
+  --violet: #7c3aed;
+  --violet-l:#f5f3ff;
+  --serif:  'Lora', Georgia, serif;
+  --sans:   'Inter', system-ui, sans-serif;
+  --mono:   'JetBrains Mono', monospace;
+  --max:    1160px;
+  --pad:    clamp(1rem,3vw,2rem);
+}
+
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:var(--sans);line-height:1.6;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+::selection{background:var(--ink);color:#fff}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--ink4)}
+
+/* ══════════════════════════════════════
+   TOP STRIP
+══════════════════════════════════════ */
+.topstrip{
+  background:var(--ink);color:rgba(255,255,255,0.5);
+  font-family:var(--mono);font-size:0.68rem;letter-spacing:0.04em;
+  text-align:center;padding:0.45rem 1rem;
+}
+.topstrip a{color:rgba(255,255,255,0.75);text-decoration:underline;text-underline-offset:3px;transition:color 0.15s}
+.topstrip a:hover{color:#fff}
+
+/* ══════════════════════════════════════
+   HEADER — IberAsync exact
+══════════════════════════════════════ */
+header{
+  background:var(--white);border-bottom:1px solid var(--rule);
+  position:sticky;top:0;z-index:600;
+}
+.nav{
+  max-width:var(--max);margin:0 auto;padding:0 var(--pad);
+  height:64px;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;
+}
+
+/* Logo */
+.logo{display:flex;align-items:center;gap:0.65rem;flex-shrink:0;text-decoration:none}
+.logo-img{
+  width:38px;height:38px;border-radius:9px;
+  background:var(--ink);display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.logo-img svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.logo-text{display:flex;flex-direction:column;line-height:1.1}
+.logo-name{font-family:var(--serif);font-weight:700;font-size:1.05rem;color:var(--ink);letter-spacing:-0.01em}
+.logo-tagline{font-size:0.62rem;font-weight:500;color:var(--ink4);letter-spacing:0.04em;text-transform:uppercase}
+
+/* Nav links — same as IberAsync: INICIO / ARCHIVO / ACERCA DE / CONTACTO */
+.navlinks{display:flex;align-items:center;gap:0.15rem}
+@media(max-width:680px){.navlinks{display:none}}
+.navlinks a{
+  font-size:0.78rem;font-weight:500;color:var(--ink3);
+  padding:0.42rem 0.8rem;border-radius:7px;
+  text-transform:uppercase;letter-spacing:0.07em;
+  transition:background 0.15s,color 0.15s;
+}
+.navlinks a:hover,.navlinks a.on{background:var(--bg2);color:var(--ink)}
+
+/* Search — IberAsync style */
+.navsearch{
+  display:flex;align-items:center;gap:0.45rem;
+  background:var(--bg);border:1px solid var(--rule);border-radius:8px;
+  padding:0.38rem 0.85rem;font-size:0.78rem;color:var(--ink3);
+  cursor:text;transition:border-color 0.15s;
+  font-family:var(--sans);
+}
+.navsearch:hover{border-color:var(--ink4)}
+.navsearch svg{width:13px;height:13px;opacity:0.4;flex-shrink:0}
+@media(max-width:860px){.navsearch{display:none}}
+
+/* Hamburger */
+.ham{display:none;flex-direction:column;gap:5px;padding:8px;border-radius:7px;border:1px solid var(--rule)}
+@media(max-width:680px){.ham{display:flex}}
+.ham span{width:19px;height:1.5px;background:var(--ink);display:block;border-radius:2px;transition:all 0.2s}
+
+/* Mobile menu */
+.mobmenu{display:none;position:fixed;inset:0;z-index:599;background:rgba(24,24,27,0.45);backdrop-filter:blur(6px)}
+.mobmenu.open{display:block}
+.mobinner{
+  position:absolute;right:0;top:0;height:100%;width:min(290px,88vw);
+  background:var(--white);padding:4.5rem 1.5rem 2rem;
+  display:flex;flex-direction:column;gap:0.25rem;
+  border-left:1px solid var(--rule);
+  animation:mobslide 0.22s ease;
+}
+@keyframes mobslide{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.mobinner a{
+  font-size:0.9rem;font-weight:500;color:var(--ink2);
+  padding:0.7rem 1rem;border-radius:8px;
+  text-transform:uppercase;letter-spacing:0.07em;
+  transition:background 0.15s,color 0.15s;
+}
+.mobinner a:hover{background:var(--bg2);color:var(--ink)}
+.mobclose{
+  position:absolute;top:1.1rem;right:1.1rem;
+  font-size:1.1rem;color:var(--ink3);padding:0.4rem 0.6rem;border-radius:7px;
+  border:1px solid var(--rule);transition:all 0.15s;
+}
+.mobclose:hover{background:var(--bg2);color:var(--ink)}
+
+/* ══════════════════════════════════════
+   PAGE GRID — IberAsync: left col + right col
+══════════════════════════════════════ */
+.page{
+  max-width:var(--max);margin:0 auto;
+  padding:2.5rem var(--pad) 5rem;
+  display:grid;
+  grid-template-columns:290px 1fr;
+  gap:3.5rem;
+  align-items:start;
+}
+@media(max-width:880px){.page{grid-template-columns:1fr}}
+
+/* ══════════════════════════════════════
+   LEFT COLUMN
+══════════════════════════════════════ */
+.leftcol{
+  display:flex;flex-direction:column;gap:2.2rem;
+  position:sticky;top:84px;
+}
+@media(max-width:880px){.leftcol{position:static}}
+
+/* Author block — IberAsync: photo + italic quote + description */
+.author-photo{
+  width:100%;
+  aspect-ratio:1/1;
+  border-radius:14px;
+  background:linear-gradient(145deg,var(--bg2),var(--bg3));
+  border:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:center;
+  font-size:6rem;
+  margin-bottom:1.3rem;
+  overflow:hidden;
+}
+.author-quote{
+  font-family:var(--serif);font-style:italic;
+  font-size:0.97rem;line-height:1.7;color:var(--ink2);
+  border-left:2px solid var(--rule);padding-left:1rem;
+  margin-bottom:1rem;
+}
+.author-desc{
+  font-size:0.82rem;color:var(--ink3);line-height:1.65;font-weight:300;
+}
+
+/* Motto */
+.motto{
+  margin-top:1rem;padding:0.85rem 1rem;
+  background:var(--bg2);border-radius:8px;
+  font-family:var(--serif);font-style:italic;
+  font-size:0.8rem;color:var(--ink3);line-height:1.6;
+  border-left:3px solid var(--ink3);
+}
+
+/* Section title — IberAsync style */
+.stitle{
+  font-size:0.68rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.14em;color:var(--ink3);
+  padding-bottom:0.65rem;border-bottom:1px solid var(--rule);
+  margin-bottom:0.8rem;
+}
+
+/* Últimamente list */
+.recentlist{display:flex;flex-direction:column}
+.ritem{
+  display:grid;grid-template-columns:56px 1fr;gap:0.8rem;
+  padding:0.75rem 0;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;
+  transition:opacity 0.15s;align-items:center;
+}
+.ritem:last-child{border-bottom:none}
+.ritem:hover{opacity:0.65}
+.rthumb{
+  width:56px;height:42px;border-radius:7px;
+  background:var(--bg2);border:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;overflow:hidden;
+}
+.rbody{display:flex;flex-direction:column;gap:0.18rem}
+.rtitle{font-size:0.8rem;font-weight:500;line-height:1.35;color:var(--ink)}
+.rmeta{font-size:0.68rem;color:var(--ink3)}
+
+/* Stack card */
+.stackcard{
+  background:var(--white);border:1px solid var(--rule);border-radius:12px;overflow:hidden;
+}
+.stackcard-head{
+  padding:0.9rem 1.2rem;border-bottom:1px solid var(--rule);
+  font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;
+}
+.stackcard-head span{font-size:0.75rem;font-weight:400;color:var(--ink3)}
+.sitem{
+  display:flex;align-items:center;gap:0.75rem;
+  padding:0.65rem 1.2rem;border-bottom:1px solid var(--rule);
+}
+.sitem:last-child{border-bottom:none}
+.sico{
+  width:30px;height:30px;border-radius:7px;
+  background:var(--bg2);border:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.9rem;flex-shrink:0;
+}
+.sinfo{display:flex;flex-direction:column;gap:0.1rem}
+.sname{font-size:0.8rem;font-weight:600}
+.ssub{font-size:0.68rem;color:var(--ink3)}
+
+/* ══════════════════════════════════════
+   RIGHT COLUMN
+══════════════════════════════════════ */
+.rightcol{min-width:0}
+
+/* Último artículo — IberAsync: full-width featured with image top */
+.featured{
+  background:var(--white);border:1px solid var(--rule);border-radius:14px;
+  overflow:hidden;margin-bottom:2.8rem;
+  text-decoration:none;color:inherit;display:block;
+  transition:box-shadow 0.22s,transform 0.22s;
+}
+.featured:hover{box-shadow:0 10px 40px rgba(0,0,0,0.09);transform:translateY(-2px)}
+
+.feat-img{
+  width:100%;height:240px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:5.5rem;position:relative;overflow:hidden;
+}
+.feat-body{padding:1.6rem 2rem 2rem}
+.feat-eyebrow{
+  font-family:var(--mono);font-size:0.68rem;font-weight:500;
+  color:var(--ink3);text-transform:uppercase;letter-spacing:0.1em;
+  margin-bottom:0.65rem;display:flex;align-items:center;gap:0.5rem;
+}
+.feat-eyebrow::before{content:'';width:20px;height:1px;background:var(--ink3);display:inline-block}
+.feat-title{
+  font-family:var(--serif);font-size:1.6rem;font-weight:700;
+  line-height:1.2;letter-spacing:-0.025em;color:var(--ink);margin-bottom:0.75rem;
+}
+.feat-desc{
+  font-size:0.9rem;color:var(--ink3);line-height:1.7;font-weight:300;margin-bottom:1.1rem;
+}
+.feat-meta{
+  font-size:0.74rem;color:var(--ink3);display:flex;align-items:center;gap:0.45rem;
+  font-family:var(--mono);
+}
+.feat-dot{opacity:0.4}
+.feat-cta{
+  display:inline-flex;align-items:center;gap:0.4rem;
+  font-size:0.82rem;font-weight:600;color:var(--ink);
+  margin-top:1rem;border-bottom:1.5px solid var(--ink);
+  padding-bottom:0.1rem;transition:gap 0.2s;
+}
+.featured:hover .feat-cta{gap:0.7rem}
+
+/* Category section header — IberAsync: bold title + "Ver todos →" right */
+.sechead{
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:2px solid var(--ink);padding-bottom:0.75rem;margin-bottom:1.3rem;
+}
+.sechead h2{font-family:var(--serif);font-size:1.15rem;font-weight:700;letter-spacing:-0.02em}
+.sechead a{
+  font-size:0.72rem;font-weight:600;color:var(--ink3);
+  text-transform:uppercase;letter-spacing:0.08em;transition:color 0.15s;
+}
+.sechead a:hover{color:var(--ink)}
+
+/* Category section wrapper */
+.catsec{margin-bottom:3rem}
+
+/* 3-col post grid — IberAsync */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+@media(max-width:700px){.pgrid{grid-template-columns:1fr}}
+@media(max-width:960px) and (min-width:701px){.pgrid{grid-template-columns:repeat(2,1fr)}}
+
+.pcard{
+  background:var(--white);border:1px solid var(--rule);border-radius:10px;
+  overflow:hidden;text-decoration:none;color:inherit;
+  display:flex;flex-direction:column;
+  transition:box-shadow 0.2s,transform 0.2s;
+}
+.pcard:hover{box-shadow:0 6px 28px rgba(0,0,0,0.08);transform:translateY(-2px)}
+
+.pcard-img{
+  width:100%;height:150px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;position:relative;overflow:hidden;
+}
+.pcard-body{padding:1rem;display:flex;flex-direction:column;gap:0.4rem;flex:1}
+
+/* Category badge */
+.cbadge{
+  font-size:0.63rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.09em;padding:0.2rem 0.5rem;border-radius:5px;
+  width:fit-content;
+}
+.c-ms   {background:var(--blue-l);  color:var(--blue)}
+.c-linux{background:var(--amber-l); color:var(--amber)}
+.c-sec  {background:var(--red-l);   color:var(--red)}
+.c-docker{background:var(--blue-l); color:var(--blue)}
+.c-infra{background:var(--green-l); color:var(--green)}
+.c-glpi {background:var(--violet-l);color:var(--violet)}
+
+.pcard-title{
+  font-family:var(--serif);font-size:0.97rem;font-weight:700;
+  line-height:1.3;letter-spacing:-0.01em;color:var(--ink);flex:1;
+}
+.pcard:hover .pcard-title{color:var(--blue)}
+.pcard-meta{font-size:0.69rem;color:var(--ink3);margin-top:auto;padding-top:0.5rem;font-family:var(--mono)}
+
+/* List style posts (IberAsync "últimos" section) */
+.plist{display:flex;flex-direction:column}
+.plitem{
+  display:grid;grid-template-columns:110px 1fr;gap:1rem;
+  padding:1rem 0;border-bottom:1px solid var(--rule);
+  text-decoration:none;color:inherit;transition:opacity 0.15s;
+  align-items:center;
+}
+.plitem:first-child{padding-top:0}
+.plitem:last-child{border-bottom:none}
+.plitem:hover{opacity:0.7}
+.plimg{
+  width:110px;height:74px;border-radius:8px;
+  background:var(--bg2);border:1px solid var(--rule);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;flex-shrink:0;overflow:hidden;
+}
+.plbody{display:flex;flex-direction:column;gap:0.3rem}
+.plcats{
+  font-size:0.65rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:0.08em;color:var(--ink3);
+}
+.pltitle{
+  font-family:var(--serif);font-size:0.95rem;font-weight:700;
+  line-height:1.3;letter-spacing:-0.01em;color:var(--ink);
+}
+.plmeta{font-size:0.68rem;color:var(--ink3);font-family:var(--mono)}
+
+/* Promo/category blocks — IberAsync bottom section */
+.promosec{margin-top:0.5rem}
+.promogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:1.3rem}
+@media(max-width:700px){.promogrid{grid-template-columns:1fr}}
+@media(max-width:960px) and (min-width:701px){.promogrid{grid-template-columns:repeat(2,1fr)}}
+
+.promocard{
+  background:var(--white);border:1px solid var(--rule);border-radius:12px;
+  overflow:hidden;text-decoration:none;color:inherit;
+  transition:box-shadow 0.2s,transform 0.2s;
+}
+.promocard:hover{box-shadow:0 6px 24px rgba(0,0,0,0.08);transform:translateY(-2px)}
+.promoimg{
+  width:100%;height:95px;
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;
+}
+.promobody{padding:1rem 1.1rem 1.2rem}
+.promolabel{font-size:0.62rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--ink3);margin-bottom:0.3rem}
+.promotitle{font-family:var(--serif);font-size:1rem;font-weight:700;line-height:1.2;margin-bottom:0.45rem;letter-spacing:-0.01em}
+.promodesc{font-size:0.78rem;color:var(--ink3);line-height:1.55;font-weight:300}
+.promolink{
+  display:inline-flex;align-items:center;gap:0.3rem;
+  font-size:0.74rem;font-weight:600;color:var(--ink);
+  margin-top:0.8rem;border-bottom:1px solid var(--rule);padding-bottom:0.1rem;
+  transition:gap 0.2s,border-color 0.15s;
+}
+.promocard:hover .promolink{gap:0.55rem;border-color:var(--ink)}
+
+/* ══════════════════════════════════════
+   FOOTER — IberAsync
+══════════════════════════════════════ */
+footer{
+  background:var(--white);border-top:1px solid var(--rule);
+  padding:2.2rem var(--pad) 1.5rem;
+}
+.footer-top{
+  max-width:var(--max);margin:0 auto;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:2rem;flex-wrap:wrap;
+  padding-bottom:1.5rem;border-bottom:1px solid var(--rule);
+}
+.footer-logo{
+  font-family:var(--serif);font-size:1.05rem;font-weight:700;color:var(--ink);
+}
+.footer-logo span{color:var(--ink3);font-weight:400;font-size:0.8rem;margin-left:0.4rem}
+.footer-nav{display:flex;gap:1.5rem;flex-wrap:wrap}
+.footer-nav a{font-size:0.78rem;color:var(--ink3);transition:color 0.15s;letter-spacing:0.01em}
+.footer-nav a:hover{color:var(--ink)}
+.footer-social{display:flex;gap:0.8rem;align-items:center}
+.footer-social a{
+  display:flex;align-items:center;gap:0.4rem;
+  font-size:0.78rem;color:var(--ink3);transition:color 0.15s;
+}
+.footer-social a:hover{color:var(--ink)}
+.footer-social svg{width:15px;height:15px;fill:currentColor}
+.footer-bottom{
+  max-width:var(--max);margin:1.2rem auto 0;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:0.72rem;color:var(--ink4);flex-wrap:wrap;gap:0.4rem;
+}
+
+/* ══════════════════════════════════════
+   SCROLL REVEAL
+══════════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity 0.5s ease,transform 0.5s ease}
+.reveal.in{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- TOP STRIP -->
+<div class="topstrip">
+  Blog de IT por Álvaro Barja López — Microsoft 365 · Azure AD · Linux · Seguridad &nbsp;·&nbsp;
+  <a href="https://aso-alvaro.blogspot.com" target="_blank">Blog anterior →</a>
+</div>
+
+<!-- ══════════ HEADER ══════════ -->
+<header>
+  <div class="nav">
+    <a href="#" class="logo">
+      <div class="logo-img">
+        <!-- Server/systems icon -->
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="6" rx="2"/><rect x="2" y="12" width="20" height="6" rx="2"/><circle cx="6" cy="6" r="1" fill="#fff" stroke="none"/><circle cx="6" cy="15" r="1" fill="#fff" stroke="none"/></svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">BarjaSystems</span>
+        <span class="logo-tagline">IT Blog</span>
+      </div>
+    </a>
+
+    <nav class="navlinks">
+      <a href="#" class="on">Inicio</a>
+      <a href="#archivo">Archivo</a>
+      <a href="#acerca">Acerca de</a>
+      <a href="#contacto">Contacto</a>
+    </nav>
+
+    <button class="navsearch" aria-label="Buscar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Buscar...
+    </button>
+
+    <button class="ham" onclick="openMob()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- MOBILE MENU -->
+<div class="mobmenu" id="mob" onclick="closeMobOut(event)">
+  <div class="mobinner">
+    <button class="mobclose" onclick="closeMob()">✕</button>
+    <a href="#" onclick="closeMob()">Inicio</a>
+    <a href="#archivo" onclick="closeMob()">Archivo</a>
+    <a href="#acerca" onclick="closeMob()">Acerca de</a>
+    <a href="#contacto" onclick="closeMob()">Contacto</a>
+    <a href="https://drive.google.com/drive/folders/10G7i4L2VNV2NIckRcGWYxnnOOCFHPKD9" target="_blank">📁 Recursos</a>
+    <a href="https://aso-alvaro.blogspot.com" target="_blank">Blog anterior</a>
+  </div>
+</div>
+
+<!-- ══════════ PAGE ══════════ -->
+<div class="page">
+
+  <!-- ════ LEFT COLUMN ════ -->
+  <aside class="leftcol" id="acerca">
+
+    <!-- Author -->
+    <div class="reveal">
+      <div class="author-photo">👤</div>
+      <blockquote class="author-quote">
+        Blog personal donde comparto guías, casos reales y aprendizajes sobre administración de sistemas IT, Microsoft 365, seguridad corporativa y mucho más — con un enfoque práctico y directo.
+      </blockquote>
+      <p class="author-desc">
+        Administrador de Sistemas IT apasionado por las nuevas tecnologías, la implantación de soluciones, la innovación y la gestión de catálogos de servicio.
+      </p>
+      <p class="motto">
+        "La disciplina es el puente entre quién eres y quién fuiste llamado a ser."
+      </p>
+    </div>
+
+    <!-- Últimamente -->
+    <div class="reveal">
+      <div class="stitle">Últimamente</div>
+      <div class="recentlist">
+        <a class="ritem" href="#" target="_blank">
+          <div class="rthumb">☁️</div>
+          <div class="rbody">
+            <span class="rtitle">Azure AD / Entra ID — Migración completa</span>
+            <span class="rmeta">por Álvaro Barja · 2025</span>
+          </div>
+        </a>
+        <a class="ritem" href="#" target="_blank">
+          <div class="rthumb">📱</div>
+          <div class="rbody">
+            <span class="rtitle">Directivas de Intune desde cero</span>
+            <span class="rmeta">por Álvaro Barja · 2025</span>
+          </div>
+        </a>
+        <a class="ritem" href="#" target="_blank">
+          <div class="rthumb">🛡️</div>
+          <div class="rbody">
+            <span class="rtitle">Microsoft Defender &amp; Sentinel</span>
+            <span class="rmeta">por Álvaro Barja · 2025</span>
+          </div>
+        </a>
+        <a class="ritem" href="https://aso-alvaro.blogspot.com/2025/03/proyecto-glpi-sobre-docker.html" target="_blank">
+          <div class="rthumb">🐳</div>
+          <div class="rbody">
+            <span class="rtitle">GLPI en laboratorio real — Docker</span>
+            <span class="rmeta">por Álvaro Barja · marzo 2025</span>
+          </div>
+        </a>
+        <a class="ritem" href="https://aso-alvaro.blogspot.com/2025/01/pfsense.html" target="_blank">
+          <div class="rthumb">🔥</div>
+          <div class="rbody">
+            <span class="rtitle">pfSense — Firewall Perimetral</span>
+            <span class="rmeta">por Álvaro Barja · enero 2025</span>
+          </div>
+        </a>
+      </div>
+      <a href="#archivo" style="display:inline-block;margin-top:0.9rem;font-size:0.75rem;font-weight:600;color:var(--ink3)">Ver todo →</a>
+    </div>
+
+    <!-- Stack técnico (como "Mis recomendaciones" en IberAsync) -->
+    <div class="reveal">
+      <div class="stitle">Mi stack técnico</div>
+      <div class="stackcard">
+        <div class="stackcard-head">🛠️ Herramientas <span>que uso a diario</span></div>
+        <div class="sitem"><div class="sico">☁️</div><div class="sinfo"><span class="sname">Microsoft 365</span><span class="ssub">Exchange, Teams, SharePoint</span></div></div>
+        <div class="sitem"><div class="sico">🔐</div><div class="sinfo"><span class="sname">Azure AD / Entra ID</span><span class="ssub">Identidad y acceso corporativo</span></div></div>
+        <div class="sitem"><div class="sico">📱</div><div class="sinfo"><span class="sname">Microsoft Intune</span><span class="ssub">MDM · MAM · Directivas</span></div></div>
+        <div class="sitem"><div class="sico">🛡️</div><div class="sinfo"><span class="sname">Defender &amp; Sentinel</span><span class="ssub">Seguridad y SIEM</span></div></div>
+        <div class="sitem"><div class="sico">📋</div><div class="sinfo"><span class="sname">GLPI</span><span class="ssub">Catálogo de servicios &amp; CMDB</span></div></div>
+        <div class="sitem"><div class="sico">🐳</div><div class="sinfo"><span class="sname">Docker</span><span class="ssub">Contenedores y laboratorio</span></div></div>
+        <div class="sitem"><div class="sico">🐧</div><div class="sinfo"><span class="sname">Linux</span><span class="ssub">Servidores y automatización</span></div></div>
+        <div class="sitem"><div class="sico">🔥</div><div class="sinfo"><span class="sname">pfSense</span><span class="ssub">Firewall y redes corporativas</span></div></div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ════ RIGHT COLUMN ════ -->
+  <main id="archivo">
+
+    <!-- ÚLTIMO ARTÍCULO — featured -->
+    <div class="stitle reveal">Último artículo</div>
+    <a class="featured reveal" href="#" target="_blank">
+      <div class="feat-img" style="background:linear-gradient(135deg,#e8f0fe,#c7d7fd,#a5c0fc)">☁️</div>
+      <div class="feat-body">
+        <div class="feat-eyebrow">Microsoft 365 · Azure AD · Entra ID</div>
+        <div class="feat-title">Acoplamiento de Azure AD Entra ID + Intune en entorno real</div>
+        <div class="feat-desc">
+          Documentación completa del proceso de migración e integración de Azure Active Directory (Entra ID) con Microsoft Intune en un entorno corporativo real. Directivas, cumplimiento, acceso condicional y resolución de problemas reales encontrados durante la implementación.
+        </div>
+        <div class="feat-meta">
+          <span>por Álvaro Barja</span>
+          <span class="feat-dot">·</span>
+          <span>2025</span>
+          <span class="feat-dot">·</span>
+          <span>Lectura: 12 min</span>
+        </div>
+        <div class="feat-cta">Leer artículo <span>→</span></div>
+      </div>
+    </a>
+
+    <!-- SECCIÓN: Microsoft 365 & Azure -->
+    <div class="catsec reveal">
+      <div class="sechead">
+        <h2>Microsoft 365 &amp; Azure</h2>
+        <a href="#archivo">Ver todos →</a>
+      </div>
+      <div class="pgrid">
+        <a class="pcard" href="#">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">☁️</div>
+          <div class="pcard-body">
+            <span class="cbadge c-ms">Azure AD / Entra ID</span>
+            <div class="pcard-title">Migración a Entra ID — Guía completa</div>
+            <div class="pcard-meta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+        <a class="pcard" href="#">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">📱</div>
+          <div class="pcard-body">
+            <span class="cbadge c-ms">Intune</span>
+            <div class="pcard-title">Directivas de Intune desde cero</div>
+            <div class="pcard-meta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+        <a class="pcard" href="#">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">📧</div>
+          <div class="pcard-body">
+            <span class="cbadge c-ms">Microsoft 365</span>
+            <div class="pcard-title">Resolución de problemas en buzones, Teams y SharePoint</div>
+            <div class="pcard-meta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: Seguridad IT -->
+    <div class="catsec reveal">
+      <div class="sechead">
+        <h2>Seguridad IT</h2>
+        <a href="#archivo">Ver todos →</a>
+      </div>
+      <div class="pgrid">
+        <a class="pcard" href="#">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#fef2f2,#fecaca)">🛡️</div>
+          <div class="pcard-body">
+            <span class="cbadge c-sec">Microsoft Defender</span>
+            <div class="pcard-title">Microsoft Defender for Endpoint — Configuración inicial</div>
+            <div class="pcard-meta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+        <a class="pcard" href="#">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#fef2f2,#fecaca)">🔍</div>
+          <div class="pcard-body">
+            <span class="cbadge c-sec">Microsoft Sentinel</span>
+            <div class="pcard-title">Sentinel SIEM — Primeros pasos y casos de uso</div>
+            <div class="pcard-meta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+        <a class="pcard" href="#">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#fef2f2,#fecaca)">🔐</div>
+          <div class="pcard-body">
+            <span class="cbadge c-sec">Zero Trust</span>
+            <div class="pcard-title">Acceso condicional con Azure AD — Zero Trust</div>
+            <div class="pcard-meta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: Linux & Docker -->
+    <div class="catsec reveal">
+      <div class="sechead">
+        <h2>Linux &amp; Docker</h2>
+        <a href="#archivo">Ver todos →</a>
+      </div>
+      <div class="pgrid">
+        <a class="pcard" href="https://aso-alvaro.blogspot.com/2025/03/proyecto-glpi-sobre-docker.html" target="_blank">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">🐳</div>
+          <div class="pcard-body">
+            <span class="cbadge c-docker">Docker</span>
+            <div class="pcard-title">GLPI en Docker — Laboratorio y producción</div>
+            <div class="pcard-meta">Álvaro Barja · marzo 2025</div>
+          </div>
+        </a>
+        <a class="pcard" href="https://aso-alvaro.blogspot.com/2025/03/instalacion-de-linux-min.html" target="_blank">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#fffbeb,#fde68a)">🐧</div>
+          <div class="pcard-body">
+            <span class="cbadge c-linux">Linux</span>
+            <div class="pcard-title">Linux Mint — Instalación completa</div>
+            <div class="pcard-meta">Álvaro Barja · marzo 2025</div>
+          </div>
+        </a>
+        <a class="pcard" href="https://aso-alvaro.blogspot.com/2025/01/integracion-de-uwuntu-dominio-asoorg.html" target="_blank">
+          <div class="pcard-img" style="background:linear-gradient(135deg,#fffbeb,#fde68a)">🔗</div>
+          <div class="pcard-body">
+            <span class="cbadge c-linux">Linux · AD</span>
+            <div class="pcard-title">Ubuntu integrado en dominio Active Directory</div>
+            <div class="pcard-meta">Álvaro Barja · enero 2025</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- SECCIÓN: Todas las entradas (list style — IberAsync "Últimos") -->
+    <div class="catsec reveal" id="contacto">
+      <div class="sechead">
+        <h2>Todas las entradas</h2>
+        <a href="https://aso-alvaro.blogspot.com" target="_blank">Ver todo →</a>
+      </div>
+      <div class="plist">
+        <a class="plitem" href="#">
+          <div class="plimg">☁️</div>
+          <div class="plbody">
+            <span class="plcats">Azure AD · Intune · Microsoft 365</span>
+            <div class="pltitle">Acoplamiento de Azure AD Entra ID + Intune en entorno real</div>
+            <div class="plmeta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="#">
+          <div class="plimg">🛡️</div>
+          <div class="plbody">
+            <span class="plcats">Seguridad IT · Defender · Sentinel</span>
+            <div class="pltitle">Microsoft Defender &amp; Sentinel — Implantación corporativa</div>
+            <div class="plmeta">Álvaro Barja · 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/03/proyecto-glpi-sobre-docker.html" target="_blank">
+          <div class="plimg">🐳</div>
+          <div class="plbody">
+            <span class="plcats">Docker · GLPI · ITIL</span>
+            <div class="pltitle">GLPI montado desde cero en laboratorio y entorno real</div>
+            <div class="plmeta">Álvaro Barja · marzo 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/01/pfsense.html" target="_blank">
+          <div class="plimg">🔥</div>
+          <div class="plbody">
+            <span class="plcats">Redes · Firewall</span>
+            <div class="pltitle">pfSense — Configuración de firewall perimetral</div>
+            <div class="plmeta">Álvaro Barja · enero 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/01/truenas.html" target="_blank">
+          <div class="plimg">🗄️</div>
+          <div class="plbody">
+            <span class="plcats">Almacenamiento · ZFS</span>
+            <div class="pltitle">TrueNAS — NAS con ZFS en red corporativa</div>
+            <div class="plmeta">Álvaro Barja · enero 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/01/hyper-vwindows-server-2019.html" target="_blank">
+          <div class="plimg">⚡</div>
+          <div class="plbody">
+            <span class="plcats">Virtualización · Windows Server</span>
+            <div class="pltitle">Hyper-V en Windows Server 2019</div>
+            <div class="plmeta">Álvaro Barja · enero 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/01/vmdk-to-vhdx.html" target="_blank">
+          <div class="plimg">💾</div>
+          <div class="plbody">
+            <span class="plcats">Virtualización · Migración</span>
+            <div class="pltitle">Conversión VMDK → VHDX sin pérdida de datos</div>
+            <div class="plmeta">Álvaro Barja · enero 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2024/12/synology.html" target="_blank">
+          <div class="plimg">📦</div>
+          <div class="plbody">
+            <span class="plcats">Almacenamiento · NAS</span>
+            <div class="pltitle">Synology DSM — Configuración completa</div>
+            <div class="plmeta">Álvaro Barja · diciembre 2024</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/02/servidor-de-impresion.html" target="_blank">
+          <div class="plimg">🖨️</div>
+          <div class="plbody">
+            <span class="plcats">Windows Server · Print Server</span>
+            <div class="pltitle">Servidor de Impresión — Gestión centralizada</div>
+            <div class="plmeta">Álvaro Barja · febrero 2025</div>
+          </div>
+        </a>
+        <a class="plitem" href="https://aso-alvaro.blogspot.com/2025/02/chocolatey.html" target="_blank">
+          <div class="plimg">🍫</div>
+          <div class="plbody">
+            <span class="plcats">Herramientas · Windows</span>
+            <div class="pltitle">Chocolatey — Automatización de paquetes</div>
+            <div class="plmeta">Álvaro Barja · febrero 2025</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- PROMO BLOCKS — como IberAsync bottom categories -->
+    <div class="promosec reveal">
+      <div class="stitle">Explora por área</div>
+      <div class="promogrid">
+        <a class="promocard" href="#">
+          <div class="promoimg" style="background:linear-gradient(135deg,#eff6ff,#dbeafe)">☁️</div>
+          <div class="promobody">
+            <div class="promolabel">Microsoft 365 &amp; Azure</div>
+            <div class="promotitle">Cloud &amp; Identidad</div>
+            <p class="promodesc">Entra ID, Intune, Exchange Online, SharePoint, Teams y gestión de identidades corporativas.</p>
+            <span class="promolink">Explorar →</span>
+          </div>
+        </a>
+        <a class="promocard" href="#">
+          <div class="promoimg" style="background:linear-gradient(135deg,#fef2f2,#fecaca)">🛡️</div>
+          <div class="promobody">
+            <div class="promolabel">Seguridad IT</div>
+            <div class="promotitle">Defender &amp; Sentinel</div>
+            <p class="promodesc">Microsoft Defender, Sentinel, Zero Trust, acceso condicional y gestión de seguridad corporativa.</p>
+            <span class="promolink">Explorar →</span>
+          </div>
+        </a>
+        <a class="promocard" href="#">
+          <div class="promoimg" style="background:linear-gradient(135deg,#fffbeb,#fde68a)">🖥️</div>
+          <div class="promobody">
+            <div class="promolabel">Infraestructura</div>
+            <div class="promotitle">Linux, Docker &amp; Redes</div>
+            <p class="promodesc">Servidores Linux, contenedores Docker, pfSense, TrueNAS, Hyper-V y redes corporativas.</p>
+            <span class="promolink">Explorar →</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ══════════ FOOTER ══════════ -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-logo">
+      BarjaSystems <span>por Álvaro Barja López ©2025</span>
+    </div>
+    <nav class="footer-nav">
+      <a href="#">Inicio</a>
+      <a href="#archivo">Archivo</a>
+      <a href="#acerca">Acerca de</a>
+      <a href="#contacto">Contacto</a>
+      <a href="https://aso-alvaro.blogspot.com" target="_blank">Blog anterior</a>
+      <a href="https://drive.google.com/drive/folders/10G7i4L2VNV2NIckRcGWYxnnOOCFHPKD9" target="_blank">Recursos</a>
+    </nav>
+    <div class="footer-social">
+      <a href="https://linkedin.com/in/alvaro-barja-lopez" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6zM2 9h4v12H2z"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://github.com" target="_blank">
+        <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        GitHub
+      </a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>BarjaSystems — Álvaro Barja López · Tudela, Navarra · 2025</span>
+    <span style="font-style:italic">"La disciplina es el puente entre quién eres y quién fuiste llamado a ser."</span>
+  </div>
+</footer>
+
+<script>
+// Mobile menu
+function openMob(){document.getElementById('mob').classList.add('open');document.body.style.overflow='hidden'}
+function closeMob(){document.getElementById('mob').classList.remove('open');document.body.style.overflow=''}
+function closeMobOut(e){if(e.target===document.getElementById('mob'))closeMob()}
+
+// Scroll reveal
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach((e,i)=>{
+    if(e.isIntersecting){
+      e.target.style.transitionDelay=(i*0.06)+'s';
+      e.target.classList.add('in');
+      io.unobserve(e.target);
+    }
+  });
+},{threshold:0.07,rootMargin:'0px 0px -30px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
